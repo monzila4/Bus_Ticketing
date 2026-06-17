@@ -22,5 +22,6 @@ QString Route::toCSV() const {
 
 Route Route::fromCSV(const QString &line) {
     QStringList parts = line.split(",");
-    return Route(parts[0], parts[1], parts[2], parts[3].toDouble());
+    if (parts.size() < 4) return Route();
+    return Route(parts[0].trimmed(), parts[1].trimmed(), parts[2].trimmed(), parts[3].trimmed().toDouble());
 }

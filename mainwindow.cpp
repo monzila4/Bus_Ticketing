@@ -187,7 +187,7 @@ void MainWindow::setupRouteBusPage() {
     routeTable->setFixedHeight(180);
 
     QPushButton *viewBusBtn = new QPushButton("View Buses for Selected Route");
-    viewBusBtn->setObjectName("successBtn");
+    viewBusBtn->setStyleSheet("QPushButton { background: #2e7d32; color: white; border: none; border-radius: 6px; padding: 8px 18px; font-size: 13px; font-weight: bold; } QPushButton:hover { background: #1b5e20; }");
     connect(viewBusBtn, &QPushButton::clicked, this, [this]() {
         int row = routeTable->currentRow();
         if (row >= 0) onViewBusesClicked(row);
@@ -218,12 +218,21 @@ void MainWindow::setupRouteBusPage() {
 
 void MainWindow::loadRouteTable() {
     QList<Route> routes = fleetManager.getAllRoutes();
-    routeTable->setRowCount(routes.size());
+    routeTable->setRowCount(0);
     for (int i = 0; i < routes.size(); i++) {
-        routeTable->setItem(i, 0, new QTableWidgetItem(routes[i].getRouteId()));
-        routeTable->setItem(i, 1, new QTableWidgetItem(routes[i].getFromCity()));
-        routeTable->setItem(i, 2, new QTableWidgetItem(routes[i].getToCity()));
-        routeTable->setItem(i, 3, new QTableWidgetItem(QString::number(routes[i].getDistance()) + " km"));
+        routeTable->insertRow(i);
+        QTableWidgetItem *idItem = new QTableWidgetItem(routes[i].getRouteId().trimmed());
+        QTableWidgetItem *fromItem = new QTableWidgetItem(routes[i].getFromCity().trimmed());
+        QTableWidgetItem *toItem = new QTableWidgetItem(routes[i].getToCity().trimmed());
+        QTableWidgetItem *distItem = new QTableWidgetItem(QString::number(routes[i].getDistance()) + " km");
+        idItem->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
+        fromItem->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
+        toItem->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
+        distItem->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
+        routeTable->setItem(i, 0, idItem);
+        routeTable->setItem(i, 1, fromItem);
+        routeTable->setItem(i, 2, toItem);
+        routeTable->setItem(i, 3, distItem);
     }
 }
 
@@ -465,7 +474,7 @@ void MainWindow::loadRouteCombo() {
     routeCombo->clear();
     routeCombo->addItem("-- Select Route --", "");
     for (const Route &r : fleetManager.getAllRoutes())
-        routeCombo->addItem(r.getFromCity() + " -> " + r.getToCity(), r.getRouteId());
+        routeCombo->addItem(r.getFromCity() + " -> " + r.getToCity(), r.getRouteId().trimmed());
 }
 
 void MainWindow::onRouteComboChanged(int index) {
@@ -477,8 +486,9 @@ void MainWindow::loadScheduleCombo(const QString &routeId) {
     scheduleCombo->clear();
     scheduleCombo->addItem("-- Select Schedule --", "");
     if (routeId.isEmpty()) return;
+    QString trimmedRouteId = routeId.trimmed();
     for (const Schedule &s : schedules) {
-        if (s.getRouteId() != routeId) continue;
+        if (s.getRouteId().trimmed() != trimmedRouteId) continue;
         QString label = s.getDepartureTime() + " | " + s.getDate() + " | BDT " + QString::number(s.getFare());
         scheduleCombo->addItem(label, s.getScheduleId());
     }

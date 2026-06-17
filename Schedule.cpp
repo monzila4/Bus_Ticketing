@@ -31,5 +31,8 @@ QString Schedule::toCSV() const {
 
 Schedule Schedule::fromCSV(const QString &line) {
     QStringList parts = line.split(",");
-    return Schedule(parts[0], parts[1], parts[2], parts[3], parts[4], parts[5].toDouble(), parts[6].toInt());
+    if (parts.size() < 7) return Schedule();
+    return Schedule(parts[0].trimmed(), parts[1].trimmed(), parts[2].trimmed(), 
+                    parts[3].trimmed(), parts[4].trimmed(), 
+                    parts[5].trimmed().toDouble(), parts[6].trimmed().toInt());
 }
